@@ -3,20 +3,28 @@ name: Build and publish macOS
 on:
   push:
     branches: [main]
-    paths: [VERSION]
+    paths: [VERSION, .github/workflows/release.yml]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner used to build the macOS application
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - ubuntu-24.04
 
 permissions:
   contents: read
 
 concurrency:
   group: fanqietxt-macos-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   release:
     if: github.repository == 'yunnre060214-sudo/FanqieTXT' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
     timeout-minutes: 20
     permissions:
       contents: write
@@ -33,7 +41,12 @@ jobs:
           go vet -mod=vendor ./...
           go test -mod=vendor -race -count=1 ./...
       - name: Build, sign, and verify application
-        run: bash scripts/package-macos.sh
+        run: |
+          if [[ $RUNNER_OS == macOS ]]; then
+            bash scripts/package-macos.sh
+          else
+            bash scripts/package-linux.sh
+          fi
       - name: Publish the verified package
         env:
           GH_TOKEN: ${{ github.token }}

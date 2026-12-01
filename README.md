@@ -27,6 +27,6 @@ go test -mod=vendor -race ./...
 bash scripts/package-macos.sh
 ```
 
-打包结果位于 `dist/`。构建使用仓库内的 Go 模块副本。提交主分支上的 `VERSION` 变更后，GitHub Actions 会测试、签名并发布对应版本。
+打包结果位于 `dist/`。构建使用仓库内的 Go 模块副本。提交主分支上的 `VERSION` 变更后，GitHub Actions 会测试、交叉编译、签名并发布对应版本。也可手动选择 macOS 构建机执行原生构建。
 
 既有组件的授权说明见 [licenses](licenses)。
