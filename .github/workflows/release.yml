@@ -32,22 +32,57 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: Restore the existing release files
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(<VERSION)"
+          base="FanqieTXT-macOS-Apple-Silicon-$tag"
+          if ! release=$(gh release view "$tag" --json isDraft,assets 2>/dev/null); then
+            exit 0
+          fi
+          if [[ $(jq -r '.isDraft' <<< "$release") == true ]]; then
+            exit 0
+          fi
+          mkdir -p dist
+          gh release download "$tag" --pattern "$base.zip" --pattern SHA256SUMS.txt --dir dist
+          (cd dist && shasum -a 256 -c SHA256SUMS.txt)
+          if jq -e --arg name "$base.dmg" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+            gh release download "$tag" --pattern "$base.dmg" --dir dist
+          fi
+          if jq -e --arg name "$base.dmg.sha256" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+            gh release download "$tag" --pattern "$base.dmg.sha256" --dir dist
+            (cd dist && shasum -a 256 -c "$base.dmg.sha256")
+          fi
+          echo 'existing=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        if: steps.published.outputs.existing != 'true'
         with:
           go-version: '1.27.4'
           cache: false
       - name: Run regression tests
+        if: steps.published.outputs.existing != 'true'
         run: |
           go vet -mod=vendor ./...
           go test -mod=vendor -race -count=1 ./...
       - name: Build, sign, and verify application
+        if: steps.published.outputs.existing != 'true'
         run: |
           if [[ $RUNNER_OS == macOS ]]; then
             bash scripts/package-macos.sh
           else
             bash scripts/package-linux.sh
           fi
-      - name: Publish the verified package
+      - name: Build and verify the drag-to-install disk image
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="dist/FanqieTXT-macOS-Apple-Silicon-v$(<VERSION)"
+          bash scripts/package-dmg.sh "$base.zip" "$base.dmg"
+      - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -55,15 +90,20 @@ jobs:
           set -euo pipefail
           version=$(<VERSION)
           tag="v$version"
-          asset="FanqieTXT-macOS-Apple-Silicon-$tag.zip"
-          if release=$(gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null); then
-            if [[ $release == false ]]; then
-              gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$asset"
+          base="FanqieTXT-macOS-Apple-Silicon-$tag"
+          if release=$(gh release view "$tag" --json isDraft,assets 2>/dev/null); then
+            if [[ $(jq -r '.isDraft' <<< "$release") == false ]]; then
+              for name in "$base.dmg" "$base.dmg.sha256"; do
+                if ! jq -e --arg name "$name" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+                  gh release upload "$tag" "dist/$name"
+                fi
+              done
+              gh release view "$tag" --json url,assets
               exit 0
             fi
-            gh release upload "$tag" "dist/$asset" dist/SHA256SUMS.txt --clobber
+            gh release upload "$tag" "dist/$base.zip" dist/SHA256SUMS.txt "dist/$base.dmg" "dist/$base.dmg.sha256" --clobber
           else
-            gh release create "$tag" "dist/$asset" dist/SHA256SUMS.txt \
+            gh release create "$tag" "dist/$base.zip" dist/SHA256SUMS.txt "dist/$base.dmg" "dist/$base.dmg.sha256" \
               --draft --target "$GITHUB_SHA" --title "FanqieTXT $tag" --notes-file .github/release-notes.md
           fi
           gh release edit "$tag" --draft=false --latest

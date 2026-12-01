@@ -4,12 +4,12 @@
 
 ## 安装和使用
 
-1. 在 [GitHub Releases](https://github.com/yunnre060214-sudo/FanqieTXT/releases/latest) 下载 Apple Silicon ZIP，解压后双击 FanqieTXT.app。系统要求 macOS 13 或更新版本。
+1. 在 [GitHub Releases](https://github.com/yunnre060214-sudo/FanqieTXT/releases/latest) 下载 Apple Silicon DMG，打开后把 FanqieTXT 拖进「应用程序」。也可以下载 ZIP 并解压。系统要求 macOS 13 或更新版本。
 2. 默认浏览器会打开本地页面。粘贴番茄小说官网作品或章节长链接，加载目录并选择章节范围及正文来源。
 3. 下方的「退出程序」会停止下载，并回收本程序启动的独立 Chrome。关闭页面约五分钟后，进程也会自行退出。已缓存章节可以续传。
 4. 启动后会检查 GitHub 正式发布。也可以点击「检查更新」，从发布页下载并替换旧应用。
 
-安装包使用临时代码签名，尚未经过 Apple 公证。如 macOS 提示无法验证开发者，可查阅 [Apple 的官方说明](https://support.apple.com/zh-cn/102445)，或按下文从源码构建。下载后可在 ZIP 所在目录运行 `shasum -a 256 -c SHA256SUMS.txt` 核对完整性。
+安装包使用临时代码签名，尚未经过 Apple 公证。如 macOS 提示无法验证开发者，可查阅 [Apple 的官方说明](https://support.apple.com/zh-cn/102445)，或按下文从源码构建。发布页提供 ZIP 和 DMG 各自的 SHA256 校验文件，可用 `shasum -a 256 -c 校验文件名` 核对完整性。
 
 ## 正文来源和本地数据
 
