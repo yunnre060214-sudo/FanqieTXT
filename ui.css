@@ -1,0 +1,65 @@
+:root{color-scheme:light;--ink:#241914;--muted:#6b5a50;--paper:#fffdfa;--line:#e8dfd6;--accent:#ae3022;--accent-dark:#872318;--tint:#fbede7;--body:#f6f1eb;--green:#295d49}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--body);color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:880px;padding:55px 26px 64px;margin:auto}
+header{padding:0 0 26px;border-bottom:1px solid var(--line);margin-bottom:27px}
+h1{font-size:clamp(30px,6vw,52px);letter-spacing:-.055em;line-height:1.12;margin:0}
+h1 span{color:var(--accent)}
+header p{color:var(--muted);margin:12px 0 0}
+section{padding:22px 24px;background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-top:16px}
+section h2{font-size:22px;line-height:1.35;margin:0}
+section h3{font-size:15px;margin:16px 0 7px}
+label{font-weight:650}
+.form-row,.actions,.book-meta{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.form-row{margin-top:8px}
+.form-row input[type=text]{min-width:0;flex:1 1 260px}
+input,select{font:inherit;color:inherit;background:#fff;border:1px solid #cfc0b5;border-radius:8px;padding:9px 12px;height:42px}
+button,a.button{color:var(--accent-dark);background:var(--tint);border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:8px;min-height:42px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+button:hover,a.button:hover{border-color:#d59c8e}
+button.primary,a.primary{background:var(--accent);color:white}
+button.primary:hover,a.primary:hover{background:var(--accent-dark)}
+button:disabled,input:disabled{opacity:.54;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a{color:var(--accent-dark);text-underline-offset:3px}
+.book-meta,.help,.subtle{color:var(--muted);font-size:14px}
+.book-meta{margin:6px 0 14px}
+.book-meta span:empty{display:none}
+.range{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:14px 0 8px}
+.range label{display:grid;gap:4px}
+.range input{width:95px}
+.source-options{display:grid;gap:6px;margin-top:12px}
+.source-options label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#key{width:min(260px,100%)}
+footer{display:flex;justify-content:end;margin-top:22px}
+footer button{background:transparent;font-weight:550}
+#exit-note{margin-top:18px}
+.help,.notice,.error{margin:8px 0 0}
+.error{color:var(--accent-dark)}
+details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:650;min-height:28px}
+pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif;color:var(--muted)}
+.catalog{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:#f8f2ec;position:sticky;top:0;z-index:1}
+th:first-child{width:57px}
+th:nth-child(3){width:90px}
+tr:last-child td{border-bottom:0}
+tr.selected{background:#fff3ee}
+.state-open{color:var(--green)}
+.state-locked{color:var(--muted)}
+progress{display:block;width:100%;height:9px;appearance:none;border:0;border-radius:8px;overflow:hidden;margin:12px 0 8px;background:#eee4dc;color:var(--accent)}
+progress::-webkit-progress-bar{background:#eee4dc}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+.job-head{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+#counts{font-variant-numeric:tabular-nums}
+#current{min-height:22px}
+#issues{padding-left:22px;margin:4px 0 0;max-height:225px;overflow:auto}
+#issues li{margin:3px 0}
+#download-actions{margin-top:12px}
+@media(max-width:540px){main{padding:34px 14px 45px}section{padding:17px 15px}h1{letter-spacing:-.045em}.range .primary{width:100%}.range input{width:90px}}
+
+#catalog-controls{margin-top:8px}
+footer .subtle{margin-right:auto}

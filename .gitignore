@@ -1,0 +1,4 @@
+/dist/
+/FanqieTXT
+*.test
+.DS_Store

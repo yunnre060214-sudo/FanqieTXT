@@ -1,0 +1,57 @@
+name: Build and publish macOS
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fanqietxt-macos-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'yunnre060214-sudo/FanqieTXT' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Run regression tests
+        run: |
+          go vet -mod=vendor ./...
+          go test -mod=vendor -race -count=1 ./...
+      - name: Build, sign, and verify application
+        run: bash scripts/package-macos.sh
+      - name: Publish the verified package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(<VERSION)
+          tag="v$version"
+          asset="FanqieTXT-macOS-Apple-Silicon-$tag.zip"
+          if release=$(gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null); then
+            if [[ $release == false ]]; then
+              gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$asset"
+              exit 0
+            fi
+            gh release upload "$tag" "dist/$asset" dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$tag" "dist/$asset" dist/SHA256SUMS.txt \
+              --draft --target "$GITHUB_SHA" --title "FanqieTXT $tag" --notes-file .github/release-notes.md
+          fi
+          gh release edit "$tag" --draft=false --latest
+          gh release view "$tag" --json url,assets

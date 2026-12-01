@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>番茄小说 TXT 导出器</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>番茄小说 <span>TXT</span> 导出器</h1>
+    <p>读取番茄小说目录，下载整本或指定章节，保存为 TXT。</p>
+  </header>
+
+  <section aria-label="载入作品">
+    <form id="lookup">
+      <label for="source">作品页或章节页链接</label>
+      <div class="form-row">
+        <input type="text" id="source" inputmode="url" placeholder="https://fanqienovel.com/page/…" required spellcheck="false" autocomplete="off">
+        <button id="load" type="submit" class="primary">加载目录</button>
+      </div>
+      <p class="help">也可以粘贴分享文案里的官网长链接，或直接输入作品编号。</p>
+      <p id="lookup-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section id="book" hidden aria-labelledby="book-title">
+    <h2 id="book-title"></h2>
+    <div class="book-meta">
+      <span id="author"></span>
+      <span id="chapter-count"></span>
+      <a id="official" target="_blank" rel="noreferrer">官网页面</a>
+    </div>
+    <form id="range-form">
+      <div class="range">
+        <label for="first">目录起始项<input id="first" type="number" min="1" required></label>
+        <label for="last">目录结束项<input id="last" type="number" min="1" required></label>
+        <button id="select-all" type="button">全选范围</button>
+        <button type="submit" id="start" class="primary">开始下载</button>
+      </div>
+      <div class="source-options">
+        <label for="mode">正文来源
+          <select id="mode"><option value="oi">免密钥全文（OIAPI）</option><option value="browser">番茄网页登录</option><option value="full">第三方全文接口</option><option value="public">仅官网公开章节</option></select>
+        </label>
+        <p id="oi-settings" class="help">使用第三方 OIAPI 按章节批量读取。发给 OIAPI 的参数只有书籍编号和章节序号等取文参数。</p>
+        <div id="browser-settings" hidden>
+          <button id="browser-login" type="button">打开 Chrome 登录窗口</button>
+          <p class="help">网页受限章节使用同一账号在官网可以阅读的正文。公开章节可直接下载。</p>
+          <p id="browser-note" class="help" role="status" hidden></p>
+        </div>
+        <div id="key-settings" hidden>
+          <label for="key">道友 API 密钥<input id="key" type="password" autocomplete="new-password" placeholder="有网页受限章节时填写" maxlength="512"></label>
+          <p class="help">密钥只用于请求第三方全文源，程序不会写入磁盘。<a href="https://daoyouapi.com/doc/582" target="_blank" rel="noreferrer">申请与计费说明</a></p>
+        </div>
+      </div>
+      <p id="range-info" class="help"></p>
+      <p id="range-error" class="error" role="alert" hidden></p>
+    </form>
+    <details id="preview-box" hidden>
+      <summary>当前章节预览</summary>
+      <pre id="preview"></pre>
+    </details>
+    <details id="catalog-box">
+      <summary>查看章节目录</summary>
+      <div class="catalog">
+        <table>
+          <thead><tr><th scope="col">序号</th><th scope="col">章节</th><th scope="col">网页状态</th></tr></thead>
+          <tbody id="catalog"></tbody>
+        </table>
+      </div>
+      <div id="catalog-controls" class="actions">
+        <button id="catalog-prev" type="button">上一页</button>
+        <span id="catalog-page" class="help" aria-live="polite"></span>
+        <button id="catalog-next" type="button">下一页</button>
+      </div>
+    </details>
+  </section>
+
+  <section id="job" hidden aria-labelledby="job-title">
+    <div class="job-head">
+      <h2 id="job-title">下载进度</h2>
+      <span class="subtle" id="counts"></span>
+    </div>
+    <progress aria-label="已处理的章节" id="progress" value="0" max="1"></progress>
+    <div id="summary" role="status"></div>
+    <div id="current" class="subtle"></div>
+    <details id="issues-box" hidden>
+      <summary id="issues-title">未收录章节</summary>
+      <ol id="issues"></ol>
+    </details>
+    <div id="download-actions" class="actions">
+      <button type="button" id="stop">停止下载</button>
+      <a class="button primary" href="download" id="download" download hidden>保存 TXT</a>
+    </div>
+  </section>
+  <footer id="exit-controls" class="actions">
+    <span class="subtle">v{{version}}</span>
+    <button id="check-update" type="button">检查更新</button>
+    <a id="update-link" href="https://github.com/yunnre060214-sudo/FanqieTXT/releases"
+       target="_blank" rel="noopener noreferrer" hidden>查看发布页</a>
+    <button id="quit" type="button">退出程序</button>
+  </footer>
+  <p class="help" id="update-note" role="status" hidden></p>
+  <p class="help" id="exit-note" role="status" hidden></p>
+</main>
+<script src="ui.js" defer></script>
+</body>
+</html>
