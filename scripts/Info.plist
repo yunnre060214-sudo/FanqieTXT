@@ -8,6 +8,8 @@
   <string>番茄小说 TXT 导出器</string>
   <key>CFBundleExecutable</key>
   <string>FanqieTXT</string>
+  <key>CFBundleIconFile</key>
+  <string>FanqieTXT.icns</string>
   <key>CFBundleIdentifier</key>
   <string>com.fanqietxt.downloader</string>
   <key>CFBundleInfoDictionaryVersion</key>

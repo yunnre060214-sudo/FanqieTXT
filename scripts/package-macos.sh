@@ -19,6 +19,7 @@ app="$build/FanqieTXT.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Licenses"
 cp scripts/Info.plist "$app/Contents/Info.plist"
 cp licenses/*.txt "$app/Contents/Resources/Licenses/"
+cp scripts/FanqieTXT.icns "$app/Contents/Resources/"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $version" "$app/Contents/Info.plist"
 

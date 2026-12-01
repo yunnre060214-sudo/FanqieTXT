@@ -1,5 +1,7 @@
 # FanqieTXT
 
+<img src="scripts/volume-icon.png" alt="FanqieTXT 应用图标" width="128">
+
 在 Apple 芯片 Mac 上读取番茄小说目录，将可取得的章节保存为 UTF-8 TXT。支持全书、指定章节范围、停止和续传。
 
 ## 安装和使用

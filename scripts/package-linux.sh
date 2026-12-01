@@ -10,6 +10,7 @@ trap 'rm -rf -- "$build"' EXIT
 app="$build/FanqieTXT.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Licenses"
 cp licenses/*.txt "$app/Contents/Resources/Licenses/"
+cp scripts/FanqieTXT.icns "$app/Contents/Resources/"
 python3 - "$app" "$version" <<'PY'
 import pathlib
 import plistlib
