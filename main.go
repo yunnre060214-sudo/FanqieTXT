@@ -31,7 +31,14 @@ func main() {
 	defer stop()
 	base, err := os.UserCacheDir()
 	if err == nil {
-		err = serve(ctx, filepath.Join(base, "FanqieTXT", "v1"), *noBrowser)
+		cache := filepath.Join(base, "FanqieTXT", "v1")
+		if *noBrowser {
+			err = serve(ctx, cache, nil)
+		} else {
+			err = runDesktop(ctx, func(ctx context.Context, ready desktopReady) error {
+				return serve(ctx, cache, ready)
+			})
+		}
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "FanqieTXT:", err)

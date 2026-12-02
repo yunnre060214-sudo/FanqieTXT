@@ -1,3 +1,10 @@
+# github.com/ebitengine/purego v0.11.3
+## explicit; go 1.25.0
+github.com/ebitengine/purego
+github.com/ebitengine/purego/internal/cgo
+github.com/ebitengine/purego/internal/fakecgo
+github.com/ebitengine/purego/internal/strings
+github.com/ebitengine/purego/objc
 # golang.org/x/net v0.63.0
 ## explicit; go 1.26.0
 golang.org/x/net/html

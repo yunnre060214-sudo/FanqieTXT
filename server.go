@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 )
@@ -30,7 +31,12 @@ var scripts []byte
 
 const sessionIdle = 5 * time.Minute
 
-func serve(parent context.Context, cachePath string, noBrowser bool) error {
+type desktopReady func(showDashboard func())
+
+func serve(parent context.Context, cachePath string, ready desktopReady) error {
+	if err := parent.Err(); err != nil {
+		return err
+	}
 	cache, err := openCache(cachePath)
 	if err != nil {
 		return fmt.Errorf("无法打开本地章节缓存目录: %w", err)
@@ -65,13 +71,25 @@ func serve(parent context.Context, cachePath string, noBrowser bool) error {
 	}
 	result := make(chan error, 1)
 	go func() { result <- server.Serve(listener) }()
-	if noBrowser {
+	if ready == nil {
 		fmt.Println(address)
 	} else {
-		if err := openBrowser(address); err != nil {
-			fmt.Fprintln(os.Stderr, "FanqieTXT: 无法打开默认浏览器", err)
-		}
 		go cancelWhenIdle(ctx, started, &lastActivity, sessionIdle, cancel)
+		var openMu sync.Mutex
+		var lastOpen time.Time
+		ready(func() {
+			openMu.Lock()
+			if ctx.Err() != nil || time.Since(lastOpen) < 750*time.Millisecond {
+				openMu.Unlock()
+				return
+			}
+			lastOpen = time.Now()
+			touch()
+			openMu.Unlock()
+			if err := openBrowser(address); err != nil {
+				fmt.Fprintln(os.Stderr, "FanqieTXT: 无法打开默认浏览器", err)
+			}
+		})
 	}
 
 	var serveErr error

@@ -1,0 +1,33 @@
+name: Verify macOS desktop lifecycle
+
+on:
+  push:
+    branches: [main, verify-macos-reopen]
+    paths:
+      - VERSION
+      - desktop_darwin.go
+      - desktop_darwin_test.go
+      - server.go
+      - .github/workflows/desktop-lifecycle.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finder-reopen:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - name: Check launch, reopen, quit, and start again
+        env:
+          CGO_ENABLED: '0'
+          FANQIE_TEST_APPKIT: '1'
+        run: go test -mod=vendor -count=1 -v -run '^TestFinderReopenAfterQuit$' .
